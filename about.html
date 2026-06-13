@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us — Discover Your Philippines</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0a2a4a;
+    min-height: 100vh;
+    color: #fff;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,42,74,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 62px;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .nav-brand .flag { font-size: 1.4rem; }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-link {
+    text-decoration: none;
+    color: rgba(255,255,255,0.65);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 50px;
+    transition: all 0.2s;
+  }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,0.1); }
+  .nav-link.active { color: #0a2a4a; background: #ffd700; }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    padding: 90px 20px 70px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    z-index: 0;
+    filter: brightness(0.55);
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+      rgba(10,42,74,0.4) 0%,
+      rgba(10,42,74,0.9) 100%);
+    z-index: 1;
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(255,215,0,0.2);
+    border: 1px solid rgba(255,215,0,0.4);
+    color: #ffd700;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 50px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.5);
+    margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    opacity: 0.82;
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  /* ── Page body ── */
+  .page-body {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+  }
+
+  /* ── Owner spotlight ── */
+  .owner-card {
+    background: rgba(255,255,255,0.09);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 28px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 640px) {
+    .owner-card { grid-template-columns: 1fr; }
+  }
+
+  .owner-photo-wrap {
+    position: relative;
+    min-height: 320px;
+    background: linear-gradient(160deg, #1a7a4a 0%, #0f4c81 100%);
+    overflow: hidden;
+  }
+  .owner-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+  .owner-photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right,
+      rgba(10,42,74,0) 60%,
+      rgba(10,42,74,0.6) 100%);
+  }
+  @media (max-width: 640px) {
+    .owner-photo-overlay {
+      background: linear-gradient(to bottom,
+        rgba(10,42,74,0) 60%,
+        rgba(10,42,74,0.7) 100%);
+    }
+    .owner-photo-wrap { min-height: 240px; }
+  }
+  .owner-initials {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: -4px;
+  }
+
+  .owner-info { padding: 36px 36px 36px 32px; display: flex; flex-direction: column; justify-content: center; }
+  .owner-badge {
+    display: inline-block;
+    background: #ffd700;
+    color: #0a2a4a;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 50px;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+  .owner-name {
+    font-size: 2.2rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .owner-title {
+    font-size: 0.95rem;
+    color: #ffd700;
+    font-weight: 600;
+    margin-bottom: 18px;
+    opacity: 0.9;
+  }
+  .owner-bio {
+    font-size: 0.98rem;
+    line-height: 1.75;
+    opacity: 0.82;
+    margin-bottom: 24px;
+  }
+  .owner-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .owner-tag {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .section-sub {
+    font-size: 0.95rem;
+    opacity: 0.6;
+    margin-bottom: 28px;
+  }
+
+  /* ── Mission / Values ── */
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    margin-bottom: 52px;
+  }
+  .value-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 20px;
+    padding: 28px 24px;
+    transition: all 0.25s;
+  }
+  .value-card:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,215,0,0.3);
+    transform: translateY(-3px);
+  }
+  .value-icon { font-size: 2.2rem; margin-bottom: 14px; }
+  .value-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+  .value-desc { font-size: 0.88rem; opacity: 0.72; line-height: 1.65; }
+
+  /* ── Stats ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 52px;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(255,215,0,0.04));
+    border: 1px solid rgba(255,215,0,0.22);
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #ffd700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label { font-size: 0.82rem; opacity: 0.65; }
+
+  /* ── Why us ── */
+  .why-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 52px;
+  }
+  .why-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 20px 22px;
+    transition: all 0.2s;
+  }
+  .why-item:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,215,0,0.25); }
+  .why-icon { font-size: 1.8rem; flex-shrink: 0; margin-top: 2px; }
+  .why-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+  .why-desc { font-size: 0.88rem; opacity: 0.7; line-height: 1.6; }
+
+  /* ── CTA ── */
+  .cta-block {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15) 0%, rgba(26,122,74,0.2) 100%);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 24px;
+    padding: 48px 36px;
+    text-align: center;
+  }
+  .cta-block h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 12px; }
+  .cta-block p { opacity: 0.75; font-size: 1rem; margin-bottom: 28px; line-height: 1.6; }
+  .cta-btn {
+    display: inline-block;
+    background: #ffd700;
+    color: #0a2a4a;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 15px 40px;
+    border-radius: 50px;
+    transition: all 0.2s;
+  }
+  .cta-btn:hover { transform: scale(1.04); box-shadow: 0 6px 22px rgba(255,215,0,0.45); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 28px 20px;
+    font-size: 0.8rem;
+    opacity: 0.4;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav>
+  <a class="nav-brand" href="index.html">
+    <span class="flag">🇵🇭</span>
+    Discover Your Philippines
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html">Take the Quiz</a>
+    <a class="nav-link active" href="about.html">About Us</a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <img class="hero-bg"
+    src="https://images.unsplash.com/photo-1518509562904-e7d8b6b5e8c5?w=1600&h=600&fit=crop&q=80&auto=format"
+    alt="Philippines"
+    onerror="this.style.display='none'">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Our Story</div>
+    <h1>About Us</h1>
+    <p>We help Filipinos and travelers discover the perfect destination that matches who they truly are.</p>
+  </div>
+</div>
+
+<!-- ── Page content ── -->
+<div class="page-body">
+
+  <!-- Owner card -->
+  <div class="owner-card">
+    <div class="owner-photo-wrap">
+      <!-- Placeholder portrait — replace src with a real photo if available -->
+      <div class="owner-initials">AE</div>
+      <div class="owner-photo-overlay"></div>
+    </div>
+    <div class="owner-info">
+      <div class="owner-badge">Founder &amp; Owner</div>
+      <div class="owner-name">Ayem Empi</div>
+      <div class="owner-title">Travel Enthusiast · Philippines Advocate · Antipolo Native</div>
+      <p class="owner-bio">
+        Born and raised in Antipolo, Rizal, Ayem Empi grew up with a deep love for the Philippine archipelago.
+        After years of exploring destinations from Batanes to Tawi-Tawi, she realized that every traveler
+        deserves a destination perfectly matched to their personality — not just the most popular spots on social media.
+        That belief became <strong>Discover Your Philippines</strong>.
+      </p>
+      <p class="owner-bio">
+        Ayem works closely with trusted travel agencies in Antipolo and Rizal province to ensure every
+        recommendation comes with real, bookable packages — so the journey from quiz result to beach
+        chair is as smooth as possible.
+      </p>
+      <div class="owner-tags">
+        <span class="owner-tag">🏝️ Island Hopper</span>
+        <span class="owner-tag">📸 Travel Blogger</span>
+        <span class="owner-tag">🤿 Diver</span>
+        <span class="owner-tag">🌾 Cultural Explorer</span>
+        <span class="owner-tag">📍 Antipolo, Rizal</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number">8</div>
+      <div class="stat-label">Curated Destinations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">4</div>
+      <div class="stat-label">Partner Agencies in Antipolo</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">30+</div>
+      <div class="stat-label">Tour Packages Listed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">Free to Use</div>
+    </div>
+  </div>
+
+  <!-- Mission & Values -->
+  <div class="section-title">Our Mission &amp; Values</div>
+  <div class="section-sub">What drives everything we do</div>
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="value-icon">🎯</div>
+      <div class="value-title">Personalized Matching</div>
+      <div class="value-desc">No two travelers are the same. Our quiz considers your personality, budget, travel style, and demographics to find the destination that truly fits you.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">🤝</div>
+      <div class="value-title">Local Partnerships</div>
+      <div class="value-desc">We partner exclusively with trusted, DOT-recognized travel agencies based in Antipolo and Rizal province — so you book with confidence close to home.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">🌿</div>
+      <div class="value-title">Responsible Tourism</div>
+      <div class="value-desc">We promote destinations and itineraries that respect local communities, cultures, and the natural environment of the Philippines.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">💛</div>
+      <div class="value-title">Promote Filipino Pride</div>
+      <div class="value-desc">The Philippines has world-class destinations. Our mission is to make more Filipinos explore and fall in love with their own beautiful country.</div>
+    </div>
+  </div>
+
+  <!-- Why choose us -->
+  <div class="section-title">Why Choose Us</div>
+  <div class="section-sub">What makes Discover Your Philippines different</div>
+  <div class="why-list">
+    <div class="why-item">
+      <div class="why-icon">🧠</div>
+      <div>
+        <div class="why-title">Smart Personality-Based Recommendations</div>
+        <div class="why-desc">Our 10-question quiz analyzes your age, travel group, preferred activities, budget, and personality to surface the destination most aligned with who you are — not just what's trending.</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-icon">📍</div>
+      <div>
+        <div class="why-title">Rooted in Antipolo, Rizal</div>
+        <div class="why-desc">All recommended agencies are physically located in Antipolo City — JASIL Travel, Summerset Travel Agency, My Destination Tours, and A3 Tours. Easy to visit, easy to trust.</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-icon">💰</div>
+      <div>
+        <div class="why-title">Transparent, Real-World Pricing</div>
+        <div class="why-desc">Every package shows an honest price range in Philippine Peso so you can plan your budget before picking up the phone. No bait-and-switch pricing.</div>
+      </div>
+    </div>
+    <div class="why-item">
+      <div class="why-icon">🆓</div>
+      <div>
+        <div class="why-title">Completely Free</div>
+        <div class="why-desc">The quiz, the recommendations, and the agency directory are 100% free to use. We earn nothing unless a booking happens — and even then, our goal is simply to help you travel.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-block">
+    <h2>Ready to Find Your Perfect Destination?</h2>
+    <p>Take our free 10-question quiz and discover which corner of the Philippines was made for you — then connect with a local agency in Antipolo to make it happen.</p>
+    <a class="cta-btn" href="index.html">🌴 Take the Quiz Now</a>
+  </div>
+
+</div>
+
+<footer>
+  &copy; 2025 Discover Your Philippines · Founded by Ayem Empi · Antipolo, Rizal, Philippines
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discover Your Philippines</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Segoe UI', sans-serif;
+    background: #06192e;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 300;
+    height: 58px;
+    background: rgba(6,25,46,0.78);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 9px;
+    text-decoration: none; color: #fff;
+    font-weight: 800; font-size: 0.97rem;
+  }
+  .nav-links { display: flex; gap: 6px; }
+  .nav-link {
+    text-decoration: none; color: rgba(255,255,255,0.55);
+    font-size: 0.86rem; font-weight: 600;
+    padding: 7px 15px; border-radius: 50px; transition: all .2s;
+  }
+  .nav-link:hover { color: #fff; background: rgba(255,255,255,.1); }
+  .nav-link.active { color: #06192e; background: #ffd700; }
+
+  /* ══════════════════════════
+     SCREENS
+  ══════════════════════════ */
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding-top: 58px;
+    transition: opacity .42s ease, transform .42s ease;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; transform: translateY(18px); }
+
+  /* ══════════════════════════
+     WELCOME
+  ══════════════════════════ */
+  #welcome-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  #welcome-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    z-index: 0;
+  }
+  .welcome-overlay {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(to bottom,
+      rgba(6,25,46,.5) 0%, rgba(6,25,46,.35) 40%, rgba(6,25,46,.82) 100%);
+  }
+  .welcome-content { position: relative; z-index: 2; padding: 20px; }
+  .welcome-flag { font-size: 3rem; margin-bottom: 10px; display: block; }
+  .welcome-title {
+    font-size: clamp(2.2rem,6vw,4.6rem);
+    font-weight: 900; letter-spacing: -2px;
+    text-shadow: 0 3px 24px rgba(0,0,0,.6);
+    margin-bottom: 12px;
+  }
+  .welcome-sub {
+    font-size: clamp(1rem,2.2vw,1.2rem);
+    opacity: .82; margin-bottom: 34px;
+    text-shadow: 0 1px 8px rgba(0,0,0,.4);
+  }
+  .start-btn {
+    background: #ffd700; color: #06192e;
+    border: none; border-radius: 50px;
+    padding: 15px 44px; font-size: 1.05rem;
+    font-weight: 800; cursor: pointer;
+    box-shadow: 0 4px 22px rgba(255,215,0,.38);
+    transition: all .2s;
+  }
+  .start-btn:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(255,215,0,.55); }
+  .welcome-credit {
+    position: absolute; bottom: 8px; right: 12px; z-index: 2;
+    font-size: .62rem; opacity: .35; color: #fff;
+  }
+  .welcome-credit a { color: #fff; text-decoration: none; }
+
+  /* ══════════════════════════
+     QUIZ
+  ══════════════════════════ */
+  #quiz-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 28px;
+    background: rgba(6,25,46,.0); /* transparent — shows through to the bg set below */
+  }
+  #quiz-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    z-index: 0;
+    opacity: .55;
+  }
+  .quiz-overlay {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(to bottom,
+      rgba(6,25,46,.6) 0%, rgba(6,25,46,.45) 40%, rgba(6,25,46,.88) 100%);
+  }
+  .quiz-inner { position: relative; z-index: 2; width: 100%; max-width: 640px; padding: 0 20px; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,.18);
+    border-radius: 20px; height: 5px;
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .progress-bar {
+    background: #ffd700; height: 100%;
+    border-radius: 20px; transition: width .4s ease;
+  }
+  .question-card {
+    background: rgba(8,22,46,0.82);
+    backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 22px;
+    padding: 26px 26px 22px;
+    animation: fadeUp .38s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(14px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .q-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .q-label { font-size:.72rem; letter-spacing:2px; text-transform:uppercase; opacity:.42; }
+  .q-counter { font-size:.76rem; opacity:.38; }
+  .q-text { font-size: clamp(1rem,2.4vw,1.22rem); font-weight:700; margin-bottom:18px; line-height:1.4; }
+
+  .options {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 18px;
+  }
+  @media (max-width:460px) { .options { grid-template-columns: 1fr; } }
+  .opt-btn {
+    background: rgba(255,255,255,.07);
+    border: 1.5px solid rgba(255,255,255,.15);
+    border-radius: 12px; color: #fff;
+    padding: 11px 13px; font-size:.86rem;
+    cursor: pointer; text-align: left;
+    display: flex; align-items: center; gap: 8px;
+    transition: all .18s;
+  }
+  .opt-btn:hover { background:rgba(255,255,255,.15); border-color:#ffd700; transform:translateY(-2px); }
+  .opt-btn.selected { background:rgba(255,215,0,.2); border-color:#ffd700; }
+  .opt-icon { font-size:1.2rem; flex-shrink:0; }
+
+  .q-nav { display:flex; justify-content:space-between; align-items:center; }
+  .btn-back, .btn-next {
+    padding:9px 22px; border-radius:50px; border:none;
+    font-size:.88rem; font-weight:700; cursor:pointer; transition:all .2s;
+  }
+  .btn-back { background:rgba(255,255,255,.12); color:#fff; }
+  .btn-back:hover { background:rgba(255,255,255,.2); }
+  .btn-next { background:#ffd700; color:#06192e; }
+  .btn-next:hover { transform:scale(1.04); box-shadow:0 4px 16px rgba(255,215,0,.45); }
+  .btn-next:disabled { opacity:.3; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* ══════════════════════════
+     RESULT — SPLIT SCREEN
+  ══════════════════════════ */
+  #result-screen {
+    display: flex;
+    flex-direction: row;
+  }
+
+  /* ── LEFT HALF — photo + destination name ── */
+  .result-left {
+    position: relative;
+    width: 50%;
+    height: 100%;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .result-left-img {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transition: opacity 1s ease;
+  }
+  .result-left-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(6,25,46,0.08) 0%,
+      rgba(6,25,46,0.08) 30%,
+      rgba(6,25,46,0.60) 70%,
+      rgba(6,25,46,0.88) 100%
+    );
+  }
+  .result-left-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 36px 36px 44px;
+    animation: fadeUp .5s ease;
+  }
+  .result-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #ffd700; color: #06192e;
+    font-size: .68rem; font-weight: 900;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    padding: 5px 16px; border-radius: 50px;
+    margin-bottom: 14px; width: fit-content;
+  }
+  .result-dest-name {
+    font-size: clamp(2.8rem, 5.5vw, 5.2rem);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    text-shadow: 0 4px 32px rgba(0,0,0,.65);
+    margin-bottom: 10px;
+  }
+  .result-tagline {
+    font-size: clamp(.9rem, 1.6vw, 1.1rem);
+    opacity: .8; font-style: italic;
+    text-shadow: 0 2px 10px rgba(0,0,0,.5);
+    margin-bottom: 18px;
+  }
+  .result-quick-stats {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .quick-stat {
+    background: rgba(255,255,255,.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 50px;
+    padding: 5px 13px;
+    font-size: .76rem; font-weight: 600;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .photo-credit {
+    position: absolute;
+    bottom: 8px; right: 10px;
+    font-size: .6rem; opacity: .35; color: #fff;
+  }
+  .photo-credit a { color: #fff; text-decoration: none; }
+
+  /* ── RIGHT HALF — 2×2 info grid + retake ── */
+  .result-right {
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: rgba(6,18,36,0.96);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.12) transparent;
+  }
+  .result-right::-webkit-scrollbar { width: 4px; }
+  .result-right::-webkit-scrollbar-thumb { background: rgba(255,255,255,.14); border-radius: 4px; }
+
+  .result-right-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 36px 32px;
+    min-height: 100%;
+  }
+
+  /* top area */
+  .right-top { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+  .right-title {
+    font-size: 1rem; font-weight: 800; opacity: .45;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  .right-desc {
+    font-size: .92rem; line-height: 1.72; opacity: .78;
+  }
+
+  /* 2×2 highlight grid */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .info-card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 18px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all .2s;
+  }
+  .info-card:hover { background: rgba(255,255,255,.12); border-color: rgba(255,215,0,.28); }
+  .info-icon { font-size: 1.8rem; }
+  .info-label { font-size: .68rem; opacity: .5; text-transform: uppercase; letter-spacing: 1.2px; }
+  .info-value { font-size: .98rem; font-weight: 800; }
+
+  /* tabs for more info */
+  .right-tabs {
+    display: flex; gap: 8px;
+    flex-shrink: 0;
+  }
+  .rtab {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50px; color: #fff;
+    font-size: .78rem; font-weight: 700;
+    padding: 6px 16px; cursor: pointer;
+    transition: all .18s;
+  }
+  .rtab.active { background: #ffd700; color: #06192e; border-color: #ffd700; }
+  .rtab:hover:not(.active) { background: rgba(255,255,255,.14); }
+
+  .tab-body { display: none; }
+  .tab-body.active { display: block; animation: fadeUp .28s ease; }
+
+  /* packages */
+  .agency-block { margin-bottom: 16px; }
+  .ag-name { font-size: .86rem; font-weight: 800; margin-bottom: 2px; }
+  .ag-addr { font-size: .71rem; opacity: .48; margin-bottom: 2px; }
+  .ag-contact { font-size: .72rem; opacity: .62; margin-bottom: 8px; }
+  .ag-contact a { color: #ffd700; text-decoration: none; }
+  .pkg-row {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    background: rgba(255,255,255,.05); border-radius: 9px;
+    padding: 8px 12px; gap: 8px; margin-bottom: 5px; flex-wrap: wrap;
+  }
+  .pkg-nm { font-size: .78rem; font-weight: 600; flex: 1; min-width: 110px; }
+  .pkg-dt { font-size: .7rem; opacity: .52; flex: 2; min-width: 100px; }
+  .pkg-pr { font-size: .78rem; font-weight: 800; color: #ffd700; white-space: nowrap; }
+  .pkg-note { font-size: .67rem; opacity: .35; text-align: center; font-style: italic; padding-top: 6px; }
+
+  /* also love */
+  .also-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 10px;
+  }
+  .also-card {
+    position: relative; border-radius: 14px; overflow: hidden;
+    height: 80px; cursor: pointer; transition: transform .2s;
+  }
+  .also-card:hover { transform: scale(1.04); }
+  .also-card img { width:100%; height:100%; object-fit:cover; }
+  .also-ov {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.05) 60%);
+    display: flex; align-items: flex-end; padding: 7px 9px;
+  }
+  .also-nm { font-size: .75rem; font-weight: 700; }
+
+  /* blogs */
+  .blog-card {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 14px 14px;
+    margin-bottom: 10px;
+    text-decoration: none; color: #fff;
+    transition: all .2s;
+  }
+  .blog-card:hover {
+    background: rgba(255,255,255,.1);
+    border-color: rgba(255,215,0,.3);
+    transform: translateX(3px);
+  }
+  .blog-icon {
+    font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;
+  }
+  .blog-text { flex: 1; min-width: 0; }
+  .blog-title {
+    font-size: .84rem; font-weight: 700;
+    line-height: 1.35; margin-bottom: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .blog-meta {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .blog-site {
+    font-size: .68rem; color: #ffd700; font-weight: 600; opacity: .9;
+  }
+  .blog-year {
+    font-size: .66rem; opacity: .44;
+    background: rgba(255,255,255,.1);
+    border-radius: 4px; padding: 1px 6px;
+  }
+  .blog-arrow {
+    font-size: .8rem; opacity: .45; flex-shrink: 0; align-self: center;
+  }
+
+  /* ── Retake button — always at the very bottom ── */
+  .retake-btn {
+    display: block; width: 100%;
+    background: #ffd700; color: #06192e; border: none;
+    border-radius: 50px; padding: 14px;
+    font-size: .95rem; font-weight: 800;
+    cursor: pointer; transition: all .2s;
+    flex-shrink: 0;
+    margin-top: 24px;
+  }
+  .retake-btn:hover { transform: scale(1.02); box-shadow: 0 5px 20px rgba(255,215,0,.42); }
+
+  /* ── Mobile: stack vertically ── */
+  @media (max-width: 700px) {
+    #result-screen { flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+    .result-left { width: 100%; height: 52vw; min-height: 240px; flex-shrink: 0; }
+    .result-right { width: 100%; height: auto; overflow-y: visible; }
+    .result-right-inner { min-height: auto; padding: 24px 20px 28px; }
+    html, body { overflow: hidden; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a class="nav-brand" href="index.html">
+    <span style="font-size:1.3rem">🇵🇭</span> Discover Your Philippines
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" href="index.html">Take the Quiz</a>
+    <a class="nav-link" href="about.html">About Us</a>
+  </div>
+</nav>
+
+<!-- ══ WELCOME ══ -->
+<div class="screen" id="welcome-screen">
+  <img id="welcome-bg"
+    src="https://upload.wikimedia.org/wikipedia/commons/c/c7/El_Nido_Bay_December_2018.jpg"
+    alt="Philippines" onerror="this.style.opacity='0'">
+  <div class="welcome-overlay"></div>
+  <div class="welcome-content">
+    <span class="welcome-flag">🇵🇭</span>
+    <h1 class="welcome-title">Discover Your Philippines</h1>
+    <p class="welcome-sub">Find the perfect Philippine destination that matches your personality &amp; travel style.</p>
+    <button class="start-btn" onclick="startQuiz()">Take the Free Quiz →</button>
+  </div>
+  <div class="welcome-credit">
+    <a href="https://commons.wikimedia.org/wiki/File:El_Nido_Bay_December_2018.jpg" target="_blank">El Nido Bay · Wikimedia Commons</a>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen hidden" id="quiz-screen">
+  <img id="quiz-bg"
+    src="https://upload.wikimedia.org/wikipedia/commons/c/c7/El_Nido_Bay_December_2018.jpg"
+    alt="" onerror="this.style.opacity='0'">
+  <div class="quiz-overlay"></div>
+  <div class="quiz-inner">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="q-meta">
+        <span class="q-label" id="q-label"></span>
+        <span class="q-counter" id="q-counter"></span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="q-nav">
+        <button class="btn-back" id="btn-back" onclick="prevQ()">← Back</button>
+        <button class="btn-next" id="btn-next" onclick="nextQ()" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT — SPLIT SCREEN ══ -->
+<div class="screen hidden" id="result-screen">
+
+  <!-- LEFT: destination photo + name -->
+  <div class="result-left">
+    <img class="result-left-img" id="result-photo" src="" alt="" onerror="this.style.opacity='0'">
+    <div class="result-left-overlay"></div>
+    <div class="result-left-content">
+      <div class="result-badge">⭐ Your Perfect Match</div>
+      <div class="result-dest-name" id="result-name"></div>
+      <div class="result-tagline" id="result-tagline"></div>
+      <div class="result-quick-stats" id="result-quick-stats"></div>
+    </div>
+    <div class="photo-credit" id="photo-credit"></div>
+  </div>
+
+  <!-- RIGHT: 2×2 info grid + more info tabs + retake -->
+  <div class="result-right">
+    <div class="result-right-inner">
+
+      <div class="right-top">
+        <p class="right-title">About This Destination</p>
+        <p class="right-desc" id="right-desc"></p>
+
+        <!-- 2×2 highlight grid -->
+        <div class="info-grid" id="info-grid"></div>
+
+        <!-- Extra info tabs -->
+        <div>
+          <div class="right-tabs" style="margin-bottom:14px">
+            <button class="rtab active" onclick="switchTab('packages',this)">📦 Packages</button>
+            <button class="rtab" onclick="switchTab('blogs',this)">📖 Blogs</button>
+            <button class="rtab" onclick="switchTab('also',this)">🏝️ Also Love</button>
+          </div>
+          <div class="tab-body active" id="tab-packages">
+            <div id="agency-list"></div>
+            <p class="pkg-note">⚠️ Prices are indicative. Contact agencies for current rates. All prices in ₱ per person unless stated.</p>
+          </div>
+          <div class="tab-body" id="tab-blogs">
+            <div id="blog-list"></div>
+          </div>
+          <div class="tab-body" id="tab-also">
+            <div class="also-grid" id="also-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retake always at bottom -->
+      <button class="retake-btn" onclick="retake()">🔄 Retake the Quiz</button>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── Questions ───────────────────────────────────────────────────────────
+const questions = [
+  {text:"How old are you?",key:"age",options:[
+    {icon:"🧒",label:"Under 18",value:"teen"},
+    {icon:"🧑",label:"18–25",value:"young_adult"},
+    {icon:"🧑‍💼",label:"26–40",value:"adult"},
+    {icon:"🧓",label:"41+",value:"senior"}]},
+  {text:"What best describes your travel group?",key:"group",options:[
+    {icon:"🙋",label:"Solo traveler",value:"solo"},
+    {icon:"💑",label:"Couple / Romantic",value:"couple"},
+    {icon:"👨‍👩‍👧‍👦",label:"Family with kids",value:"family"},
+    {icon:"🎉",label:"Friends / Barkada",value:"friends"}]},
+  {text:"What's your ideal vacation vibe?",key:"vibe",options:[
+    {icon:"🏖️",label:"Beach & relaxation",value:"beach"},
+    {icon:"🏔️",label:"Mountains & nature",value:"nature"},
+    {icon:"🏛️",label:"Culture & history",value:"culture"},
+    {icon:"🎢",label:"Adventure & thrills",value:"adventure"}]},
+  {text:"How do you prefer to spend your mornings?",key:"morning",options:[
+    {icon:"😴",label:"Sleep in — I'm on holiday!",value:"lazy"},
+    {icon:"🤿",label:"Early dive or surf session",value:"water_sport"},
+    {icon:"🥾",label:"Hike before it gets hot",value:"hike"},
+    {icon:"☕",label:"Explore local food & cafes",value:"foodie"}]},
+  {text:"What kind of accommodation do you prefer?",key:"accommodation",options:[
+    {icon:"🏨",label:"Luxury resort or hotel",value:"luxury"},
+    {icon:"🏡",label:"Cozy boutique / Airbnb",value:"boutique"},
+    {icon:"⛺",label:"Camping or glamping",value:"camp"},
+    {icon:"🛏️",label:"Budget hostel",value:"budget"}]},
+  {text:"How important is food & culinary experience?",key:"food",options:[
+    {icon:"🍽️",label:"Top priority — I eat to travel",value:"high"},
+    {icon:"🐟",label:"Fresh seafood all day!",value:"seafood"},
+    {icon:"🥗",label:"Healthy & light options",value:"healthy"},
+    {icon:"🙂",label:"Not a big deal for me",value:"low"}]},
+  {text:"What's your water activity preference?",key:"water",options:[
+    {icon:"🤿",label:"Scuba diving & snorkeling",value:"dive"},
+    {icon:"🏄",label:"Surfing & watersports",value:"surf"},
+    {icon:"🚣",label:"Island hopping & kayaking",value:"island"},
+    {icon:"🌊",label:"Just swimming from the beach",value:"swim"}]},
+  {text:"Which scenery excites you most?",key:"scenery",options:[
+    {icon:"🏝️",label:"White sand & turquoise water",value:"white_beach"},
+    {icon:"🌋",label:"Dramatic cliffs, caves & lagoons",value:"dramatic"},
+    {icon:"🌾",label:"Rice terraces & misty highlands",value:"highland"},
+    {icon:"🦎",label:"Unique wildlife & biodiversity",value:"wildlife"}]},
+  {text:"What's your daily budget? (USD, rough)",key:"budget",options:[
+    {icon:"💸",label:"Under $30 — backpacker mode",value:"low"},
+    {icon:"💵",label:"$30–80 — mid-range comfort",value:"mid"},
+    {icon:"💳",label:"$80–200 — premium experience",value:"high"},
+    {icon:"🤑",label:"No limit — go all out!",value:"luxury"}]},
+  {text:"How do you feel about crowds?",key:"crowd",options:[
+    {icon:"🌟",label:"Love the energy of popular spots",value:"popular"},
+    {icon:"🔭",label:"Prefer off-the-beaten-path gems",value:"offbeat"},
+    {icon:"⚖️",label:"Mix of both is perfect",value:"mix"},
+    {icon:"🏜️",label:"Total seclusion — just nature",value:"secluded"}]}
+];
+
+const agencies = [
+  {name:"JASIL Travel and Tours",address:"52-C Erdan Bldg., Juan Sumulong St., Brgy. San Roque, Antipolo City",phone:"(02) 8470-4672 / 0998-989-9024",email:"inquiry@jasiltraveltours.com",web:"jasiltraveltours.com"},
+  {name:"Summerset Travel Agency",address:"Rm. 420, 4/F FBM Bldg., M.L. Quezon St., San Roque, Antipolo",phone:null,email:null,web:"summersettravelagency.com"},
+  {name:"My Destination Tours and Travel",address:"3/F SM Center Antipolo Downtown, Marcos Highway",phone:null,email:null,web:"mydestinationtoursandtravel.com"},
+  {name:"A3 Tours & Travel Inc.",address:"2/F SM City Masinag, Brgy. Mayamot, Antipolo City",phone:null,email:null,web:null}
+];
+
+const pkgs = {
+  "Palawan":{rec:["JASIL Travel and Tours","My Destination Tours and Travel","A3 Tours & Travel Inc."],list:[
+    {n:"El Nido Island Hopping (3D2N)",d:"Flights MNL–PPS, hotel, island hopping tours A & B, transfers",p:"₱9,500–₱14,000/pax"},
+    {n:"Coron Wreck Diving (4D3N)",d:"Flights, hotel, Japanese shipwreck dive sites, Kayangan Lake",p:"₱13,500–₱20,000/pax"},
+    {n:"Puerto Princesa Underground River (3D2N)",d:"Flights, hotel, PPUR permit & guided tour, city tour",p:"₱8,000–₱12,000/pax"},
+    {n:"Palawan Grand Explorer (6D5N)",d:"El Nido + Coron combo, inter-island ferry, dive & island hopping",p:"₱22,000–₱35,000/pax"}]},
+  "Boracay":{rec:["Summerset Travel Agency","My Destination Tours and Travel","A3 Tours & Travel Inc."],list:[
+    {n:"Boracay Getaway (3D2N)",d:"Flights MNL–KLO, hotel near White Beach, transfers & paraw sailing",p:"₱7,500–₱11,000/pax"},
+    {n:"Romantic Boracay (4D3N)",d:"Beachfront hotel, sunset sailing, couples spa, breakfast daily",p:"₱15,000–₱25,000/couple"},
+    {n:"Barkada Beach Package (3D2N)",d:"Hotel, island hopping, cliff diving, Ariel's Point adventure",p:"₱8,500–₱12,500/pax"},
+    {n:"Boracay Kitesurf (4D3N)",d:"Hotel near Bulabog Beach, 2-hr kitesurfing lesson daily",p:"₱14,000–₱18,000/pax"}]},
+  "Siargao":{rec:["JASIL Travel and Tours","My Destination Tours and Travel"],list:[
+    {n:"Siargao Surf & Chill (4D3N)",d:"Flights MNL–IAO, surf hostel, Cloud 9 surfing lesson, island hopping",p:"₱10,000–₱15,000/pax"},
+    {n:"Island Explorer (5D4N)",d:"Hotel, Sugba Lagoon, Sohoton Cove, Naked & Guyam Islands",p:"₱13,500–₱19,000/pax"},
+    {n:"Budget Backpacker (4D3N)",d:"Hostel dorm, motorbike rental, Cloud 9 entry, island hopping",p:"₱7,500–₱9,500/pax"}]},
+  "Batanes":{rec:["JASIL Travel and Tours","A3 Tours & Travel Inc."],list:[
+    {n:"Batanes Heritage Tour (4D3N)",d:"Flights MNL–BSO, hotel, North & South Batan tours, Sabtang Island",p:"₱18,000–₱26,000/pax"},
+    {n:"Ivatan Culture Immersion (5D4N)",d:"Hotel, Sabtang ferry, lighthouse hike, Valugan Boulder Beach",p:"₱22,000–₱30,000/pax"},
+    {n:"Photography Tour (5D4N)",d:"Marlboro Hills sunrise, Tukon Chapel, Valugan, guided driver",p:"₱20,000–₱28,000/pax"}]},
+  "Bohol":{rec:["Summerset Travel Agency","My Destination Tours and Travel","A3 Tours & Travel Inc."],list:[
+    {n:"Bohol Classic Tour (3D2N)",d:"Flights MNL–TAG, hotel, Chocolate Hills, tarsier sanctuary, Loboc cruise",p:"₱9,000–₱13,500/pax"},
+    {n:"Bohol Family Fun (4D3N)",d:"Family hotel, Tarsier Center, Panglao beach, snorkeling, city tour",p:"₱12,000–₱18,000/pax"},
+    {n:"Panglao Dive Package (4D3N)",d:"Beachfront hotel, 3 dive sessions, boat dive sites, breakfast",p:"₱14,500–₱22,000/pax"}]},
+  "Sagada":{rec:["JASIL Travel and Tours","My Destination Tours and Travel"],list:[
+    {n:"Sagada Highlands (3D2N)",d:"Van from Manila, inn, cave connection tour, Kiltepan Peak sunrise",p:"₱4,500–₱7,000/pax"},
+    {n:"Mountain Province Explorer (4D3N)",d:"Banaue Rice Terraces + Sagada combo, hanging coffins, Bokong Falls",p:"₱6,500–₱9,500/pax"},
+    {n:"Sagada Budget Weekend (2D1N)",d:"Van transport, inn, cave tour, Echo Valley hike, local guide",p:"₱3,000–₱4,500/pax"}]},
+  "Cebu":{rec:["Summerset Travel Agency","My Destination Tours and Travel","A3 Tours & Travel Inc."],list:[
+    {n:"Cebu Classic (3D2N)",d:"Flights MNL–CEB, hotel, city tour, Magellan's Cross, Oslob whale sharks",p:"₱8,000–₱12,000/pax"},
+    {n:"Canyoneering Adventure (4D3N)",d:"Hotel, Kawasan Falls canyoneering, Oslob, Simala Shrine, Bantayan",p:"₱11,000–₱16,000/pax"},
+    {n:"Cebu Family Package (4D3N)",d:"Hotel, Tops Lookout, Mactan beach, Sardine Run snorkeling",p:"₱12,500–₱18,000/pax"},
+    {n:"Foodie & Culture (3D2N)",d:"Hotel, Lechon food tour, Carbon Market, Taoist Temple",p:"₱9,500–₱14,000/pax"}]},
+  "Camiguin":{rec:["JASIL Travel and Tours","My Destination Tours and Travel"],list:[
+    {n:"Camiguin Discovery (4D3N)",d:"Flights MNL–CGY + ferry, guesthouse, White Island, sunken cemetery, hot springs",p:"₱10,000–₱15,000/pax"},
+    {n:"Dive Package (4D3N)",d:"Guesthouse, 3 dive sessions, sunken cemetery dive, snorkeling tour",p:"₱13,000–₱18,500/pax"},
+    {n:"Budget Explorer (3D2N)",d:"Guesthouse, motorbike rental, Old Volcano hike, Cold Springs",p:"₱6,500–₱9,000/pax"}]}
+};
+
+const destinations = [
+  {name:"Palawan",tagline:"The Last Frontier of the Philippines",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/c/c7/El_Nido_Bay_December_2018.jpg",
+   credit:"El Nido Bay · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:El_Nido_Bay_December_2018.jpg",
+   desc:"Palawan is consistently rated one of the world's best islands. From the UNESCO-listed Puerto Princesa Underground River to the limestone karsts of El Nido and the crystal-clear waters of Coron — it's paradise for nature lovers and divers.",
+   highlights:[{icon:"🤿",label:"Top Activity",val:"Scuba & Snorkeling"},{icon:"🏝️",label:"Best For",val:"Island Hopping"},{icon:"💵",label:"Budget",val:"Mid to Luxury"},{icon:"☀️",label:"Best Season",val:"Nov – May"}],
+   quickStats:[{icon:"🌡️",text:"28°C avg"},{icon:"✈️",text:"1h 20m from Manila"},{icon:"🏝️",text:"1,780 islands"}],
+   tags:["beach","nature","dive","island","white_beach","dramatic","wildlife","couple","friends","solo","mid","high","luxury","offbeat","secluded"]},
+  {name:"Boracay",tagline:"Party, Sunsets & White Beach",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/c/cd/Boracay_White_Beach.png",
+   credit:"White Beach, Boracay · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:Boracay_White_Beach.png",
+   desc:"Boracay's White Beach is one of the most famous in Asia. Vibrant nightlife, world-class resorts, kitesurfing at Bulabog Beach, and spectacular sunsets make it the ultimate barkada and couple destination.",
+   highlights:[{icon:"🏄",label:"Top Activity",val:"Kitesurfing & Watersports"},{icon:"🌙",label:"Best For",val:"Nightlife & Beach"},{icon:"💵",label:"Budget",val:"All Ranges"},{icon:"☀️",label:"Best Season",val:"Nov – Apr"}],
+   quickStats:[{icon:"🌡️",text:"27°C avg"},{icon:"✈️",text:"1h from Manila"},{icon:"🏖️",text:"4 km White Beach"}],
+   tags:["beach","surf","white_beach","popular","couple","friends","young_adult","foodie","lazy","swim","low","mid","high","luxury"]},
+  {name:"Siargao",tagline:"The Surf Capital of the Philippines",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/4/45/Cloud_9_Boardwalk%2C_Siargao.jpg",
+   credit:"Cloud 9, Siargao · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:Cloud_9_Boardwalk,_Siargao.jpg",
+   desc:"Cloud 9 offers world-class surfing while the lagoons, island pools, and coconut-tree-lined roads give Siargao an effortlessly beautiful vibe. A haven for free spirits and adventurous millennials.",
+   highlights:[{icon:"🌊",label:"Top Activity",val:"Surfing at Cloud 9"},{icon:"🏝️",label:"Best For",val:"Adventurous Millennials"},{icon:"💵",label:"Budget",val:"Low to Mid"},{icon:"☀️",label:"Best Season",val:"Mar – Oct"}],
+   quickStats:[{icon:"🌡️",text:"27°C avg"},{icon:"✈️",text:"2h from Manila"},{icon:"🏄",text:"World-class surf"}],
+   tags:["beach","adventure","surf","island","friends","solo","young_adult","offbeat","mix","low","mid","water_sport","dramatic"]},
+  {name:"Batanes",tagline:"Where Philippines Meets Europe",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/9/97/Sabtang_Batanes.jpg",
+   credit:"Sabtang Island, Batanes · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:Sabtang_Batanes.jpg",
+   desc:"Batanes feels like a different world — rolling hills, stone houses, dramatic cliffs. The Ivatan heritage and pristine nature make it unlike anywhere else in Southeast Asia.",
+   highlights:[{icon:"🏛️",label:"Top Activity",val:"Cultural Immersion"},{icon:"🌿",label:"Best For",val:"Nature & Culture"},{icon:"💵",label:"Budget",val:"Mid Range"},{icon:"☀️",label:"Best Season",val:"Mar – Jun"}],
+   quickStats:[{icon:"🌡️",text:"22°C avg"},{icon:"✈️",text:"2h from Manila"},{icon:"🌾",text:"Northernmost PH"}],
+   tags:["culture","nature","highland","offbeat","secluded","adult","senior","solo","couple","hike","mid","wildlife","dramatic"]},
+  {name:"Bohol",tagline:"Chocolate Hills, Tarsiers & Turquoise Waters",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/a/af/Chocolate_Hills_Bohol.JPG",
+   credit:"Chocolate Hills, Bohol · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:Chocolate_Hills_Bohol.JPG",
+   desc:"See the iconic Chocolate Hills, spot the Philippine Tarsier, cruise the Loboc River, then escape to the white sands of Panglao Island. Perfect for families, couples, and curious travelers.",
+   highlights:[{icon:"🦎",label:"Wildlife",val:"Philippine Tarsier"},{icon:"⛵",label:"Best For",val:"Families & Couples"},{icon:"💵",label:"Budget",val:"All Ranges"},{icon:"☀️",label:"Best Season",val:"Nov – May"}],
+   quickStats:[{icon:"🌡️",text:"28°C avg"},{icon:"✈️",text:"1h from Manila"},{icon:"⛰️",text:"1,268 hills"}],
+   tags:["culture","nature","wildlife","family","couple","beach","dive","island","mix","popular","mid","high","adult","senior","foodie"]},
+  {name:"Sagada",tagline:"Misty Mountains, Hanging Coffins & Pine Trees",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/6/66/Sagada_skyline_%28Sagada%2C_Mountain_Province%3B_12-01-2022%29.jpg",
+   credit:"Sagada skyline · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:Sagada_skyline_(Sagada,_Mountain_Province;_12-01-2022).jpg",
+   desc:"Hidden in the Cordillera mountains, Sagada is a mystical highland escape. Explore limestone caves, marvel at ancient hanging coffins, and hike to Kiltepan Peak for a stunning sea-of-clouds sunrise.",
+   highlights:[{icon:"🥾",label:"Top Activity",val:"Caving & Hiking"},{icon:"🌄",label:"Best For",val:"Solo Adventurers"},{icon:"💵",label:"Budget",val:"Budget Friendly"},{icon:"❄️",label:"Climate",val:"Cool & Misty"}],
+   quickStats:[{icon:"🌡️",text:"18°C avg"},{icon:"🚐",text:"8h from Manila"},{icon:"⛰️",text:"1,500m elevation"}],
+   tags:["nature","adventure","culture","highland","offbeat","secluded","solo","friends","hike","low","mid","young_adult","teen","wildlife"]},
+  {name:"Cebu",tagline:"The Queen City of the South",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/b/bc/Whale_shark_in_Oslob.jpg",
+   credit:"Whale Shark, Oslob, Cebu · Wikimedia Commons",creditUrl:"https://commons.wikimedia.org/wiki/File:Whale_shark_in_Oslob.jpg",
+   desc:"Swim with whale sharks in Oslob, chase Kawasan Falls canyoneering, explore Magellan's Cross, and feast on world-famous lechon. Cebu is endlessly vibrant and accessible.",
+   highlights:[{icon:"🦈",label:"Must Do",val:"Whale Shark Watching"},{icon:"🍖",label:"Food",val:"Best Lechon in PH"},{icon:"💵",label:"Budget",val:"All Ranges"},{icon:"✈️",label:"Access",val:"Major Hub"}],
+   quickStats:[{icon:"🌡️",text:"29°C avg"},{icon:"✈️",text:"1h 20m from Manila"},{icon:"🦈",text:"Gentle giants await"}],
+   tags:["culture","adventure","foodie","popular","mix","family","friends","adult","young_adult","seafood","high","low","mid","luxury","water_sport","swim"]},
+  {name:"Camiguin",tagline:"The Island Born of Fire",
+   photo:"https://upload.wikimedia.org/wikipedia/commons/4/4b/Timpoong_and_Hibok-Hibok_Natural_Monument_in_Camiguin_-_Allan_Jay_Quesada.jpg",
+   credit:"Hibok-Hibok, Camiguin · A.J. Quesada / Wikimedia",creditUrl:"https://commons.wikimedia.org/wiki/File:Timpoong_and_Hibok-Hibok_Natural_Monument_in_Camiguin_-_Allan_Jay_Quesada.jpg",
+   desc:"More volcanoes per square kilometer than anywhere on Earth. Soak in natural hot springs, snorkel over a sunken cemetery, dive at White Island, and trek volcanic craters.",
+   highlights:[{icon:"🌋",label:"Unique Feature",val:"Sunken Cemetery"},{icon:"♨️",label:"Top Activity",val:"Hot Springs & Diving"},{icon:"💵",label:"Budget",val:"Budget to Mid"},{icon:"🌿",label:"Crowd Level",val:"Very Low"}],
+   quickStats:[{icon:"🌡️",text:"28°C avg"},{icon:"✈️",text:"2h from Manila"},{icon:"🌋",text:"5 volcanoes"}],
+   tags:["nature","adventure","dive","offbeat","secluded","dramatic","wildlife","solo","couple","hike","low","mid","water_sport"]}
+];
+
+// ─── Blogs per destination ────────────────────────────────────────────────
+const blogs = {
+  "Palawan": [
+    { title: "El Nido Palawan 2025: Ultimate Travel Guide + Insider Tips", site: "Not Another Backpacker", year: "2025", icon: "🏝️", url: "https://notanotherbackpacker.com/en/el-nido-in-palawan/" },
+    { title: "A Guide To El Nido Island Hopping, Philippines In 2024", site: "The Roaming Renegades", year: "2024", icon: "🚣", url: "https://theroamingrenegades.com/el-nido-island-hopping-philippines-palawan/" },
+    { title: "4 Days in El Nido Itinerary: Fun Philippines Travel Guide", site: "The Awkward Traveller", year: "2025", icon: "📅", url: "https://theawkwardtraveller.com/4-days-in-el-nido-itinerary-philippines/" },
+    { title: "El Nido, Palawan | DIY Travel Guide — Top Philippine Destination", site: "King Tolentino", year: "2025", icon: "🗺️", url: "https://www.kingtolentino.com/blog/el-nido-palawan-travel-guide" }
+  ],
+  "Boracay": [
+    { title: "2025 Boracay Travel Guide: Best Season, Itinerary & Must-Do Experiences", site: "KKday", year: "2025", icon: "🌅", url: "https://www.kkday.com/en/destination/ph-boracay" },
+    { title: "2025 Boracay Travel Guide (Itinerary + Budget)", site: "The Pinay Solo Backpacker", year: "2025", icon: "💰", url: "https://thepinaysolobackpacker.com/boracay-travel-guide/" },
+    { title: "Boracay Bucket List: New and Classic Things to Do", site: "Klook Travel Blog", year: "2025", icon: "✅", url: "https://www.klook.com/blog/things-to-do-boracay-guide/" },
+    { title: "Boracay 2025/26: Is It Still Worth Visiting? The Honest Answer", site: "Philippines Island Hopping", year: "2025", icon: "🤔", url: "https://philippinesislandhopping.com/blog/boracay-island-philippines/" }
+  ],
+  "Siargao": [
+    { title: "The Best Siargao Itinerary For Your Trip (2025 Guide)", site: "Jonny Melon", year: "2025", icon: "🏄", url: "https://www.jonnymelon.com/siargao-itinerary/" },
+    { title: "Siargao Tourist Spots + Itinerary (2025)", site: "The Pinay Solo Backpacker", year: "2025", icon: "📍", url: "https://thepinaysolobackpacker.com/siargao-tourist-spots/" },
+    { title: "Siargao Island Travel Blog: The Ultimate Guide for All Visitors", site: "Living + Nomads", year: "2024", icon: "🌴", url: "https://livingnomads.com/2024/09/siargao-travel-blog/" },
+    { title: "15+ Best Things To Do In Siargao Island 2025 Travel Guide", site: "Illumelation", year: "2025", icon: "🌊", url: "https://www.illumelation.com/blog/philippines/things-to-do-in-siargao/" }
+  ],
+  "Batanes": [
+    { title: "Batanes Travel Guide 2025: How to Get There, Must-Visit Spots, Where to Stay", site: "The Pinoy Traveler", year: "2025", icon: "🌾", url: "https://www.thepinoytraveler.com/2025/06/batanes-travel-guide-2025-how-to-get.html" },
+    { title: "Batanes Travel Guide 2024: Where to Eat, Stay, and Explore", site: "TripZilla Philippines", year: "2024", icon: "🍽️", url: "https://www.tripzilla.ph/batanes-travel-guide/8547" },
+    { title: "26 Must-Visit Batanes Tourist Spots 2025 | Ultimate Guide", site: "Lakbay Pinas", year: "2025", icon: "🗺️", url: "https://lakbaypinas.com/26-must-visit-batanes-tourist-spots-2025/" },
+    { title: "Philippines Travel Guide 2025: Best Islands & Tips", site: "GoHub Blog", year: "2025", icon: "🇵🇭", url: "https://blog.gohub.com/philippines-travel-guide/" }
+  ],
+  "Bohol": [
+    { title: "Chocolate Hills Bohol: Complete Guide 2026", site: "World Pinoy Flights Blog", year: "2026", icon: "⛰️", url: "https://blog.worldpinoyflights.com/chocolate-hills-bohol-travel-guide/" },
+    { title: "How to Visit Chocolate Hills Bohol (2026 Travel Guide)", site: "Jonny Melon", year: "2026", icon: "🗺️", url: "https://www.jonnymelon.com/chocolate-hills-bohol/" },
+    { title: "Bohol Travel Guide 2025 — Everything You Need to Know", site: "Philippine Travels", year: "2025", icon: "🦎", url: "https://philippinetravels.ph/bohol-travel-guide/" },
+    { title: "Ultimate Travel Guide to Chocolate Hills in Bohol 2025", site: "Lakbay Pinas", year: "2025", icon: "📸", url: "https://lakbaypinas.com/travel-guide-to-chocolate-hills-in-bohol-2025/" }
+  ],
+  "Sagada": [
+    { title: "Complete Sagada Travel Guide & Itinerary 2026", site: "Kate and Mike's Travels", year: "2026", icon: "🏔️", url: "https://www.kateandmikestravels.com/post/sagada-travel-guide" },
+    { title: "My Sagada Travel Guide: The 3-Day Plan I'd Actually Repeat", site: "The Broke Backpacker", year: "2026", icon: "🎒", url: "https://www.thebrokebackpacker.com/the-ultimate-sagada-travel-guide/" },
+    { title: "Sagada in 2026: Mountain Sanctuary for Slow Travelers & Soul-Seekers", site: "Remarkable Destination", year: "2026", icon: "🌤️", url: "https://www.remarkabledestination.com/blog/sagada-philippines-slow-travel-whycation-mountain-2025-2026" },
+    { title: "Sagada Adventure Travel Guide 2025", site: "Live Life and Love", year: "2025", icon: "🥾", url: "https://www.livelifeandlove.com/sagada-adventure-travel-guide-2025/" }
+  ],
+  "Cebu": [
+    { title: "15 Best Cebu Tourist Spots: The Ultimate Guide (2026)", site: "Jonny Melon", year: "2026", icon: "🏙️", url: "https://www.jonnymelon.com/cebu-tourist-spots/" },
+    { title: "Oslob Whale Shark 2026: Prices, Hours & Tips", site: "Hale Manna Blog", year: "2026", icon: "🦈", url: "https://www.halemanna.com/blog/oslob-whale-shark-swimming-guide" },
+    { title: "The Ultimate 5-Day Cebu Itinerary: 2026 Travel Guide", site: "Journey Era", year: "2026", icon: "📅", url: "https://www.journeyera.com/cebu-itinerary-5-day/" },
+    { title: "Swimming with Whale Sharks in Oslob, Philippines", site: "Stoked to Travel", year: "2025", icon: "🌊", url: "https://www.stokedtotravel.com/swimming-whale-sharks-oslob-philippines/" }
+  ],
+  "Camiguin": [
+    { title: "Camiguin Travel Guide 2026: Itinerary & Budget", site: "Small Girl Big Backpack", year: "2026", icon: "🌋", url: "https://smallgirlbigbackpack.com/ultimate-camiguin-travel-guide-budget-itinerary/" },
+    { title: "Camiguin Travel Guide 2025: Top Destinations to Visit", site: "Joshua Goes Random", year: "2025", icon: "🗺️", url: "https://joshuagoesrandom.com/camiguin-travel-guide-2025/" },
+    { title: "How to Travel in Camiguin: The Ultimate 2025 Guide (Local Tips)", site: "Bintana sa Paraiso", year: "2025", icon: "🏝️", url: "https://bintanasaparaiso.com/blog/how-to-travel-in-camiguin-the-ultimate-2025-guide-local-tips-for-a-perfect-trip" },
+    { title: "Camiguin Travel Guide: Itinerary, Budget & Best Things to Do", site: "iTravelRox", year: "2025", icon: "♨️", url: "https://www.itravelrox.com/camiguin-travel-guide/" }
+  ]
+};
+
+// ─── State ────────────────────────────────────────────────────────────────
+let answers = {}, currentQ = 0;
+
+function showScreen(id) {
+  ['welcome-screen','quiz-screen','result-screen'].forEach(s =>
+    document.getElementById(s).classList.toggle('hidden', s !== id)
+  );
+}
+
+function startQuiz() { showScreen('quiz-screen'); renderQuestion(); }
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.rtab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-body').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ─── Quiz logic ───────────────────────────────────────────────────────────
+function renderQuestion() {
+  const q = questions[currentQ], total = questions.length;
+  document.getElementById('q-label').textContent = `Question ${currentQ+1} of ${total}`;
+  document.getElementById('q-counter').textContent = `${currentQ+1}/${total}`;
+  document.getElementById('progress-bar').style.width = `${(currentQ/total)*100}%`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const optDiv = document.getElementById('options');
+  optDiv.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn'+(answers[q.key]===opt.value?' selected':'');
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.label}</span>`;
+    btn.onclick = () => selectOpt(q.key, opt.value, btn);
+    optDiv.appendChild(btn);
+  });
+
+  document.getElementById('btn-back').style.visibility = currentQ===0?'hidden':'visible';
+  const nb = document.getElementById('btn-next');
+  nb.disabled = answers[q.key]===undefined;
+  nb.textContent = currentQ===total-1?'See My Destination 🌴':'Next →';
+
+  const card = document.getElementById('question-card');
+  card.style.animation='none'; void card.offsetWidth; card.style.animation='fadeUp .38s ease';
+}
+
+function selectOpt(key, value, btn) {
+  answers[key] = value;
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('btn-next').disabled = false;
+}
+function nextQ() {
+  if (currentQ < questions.length-1) { currentQ++; renderQuestion(); }
+  else showResult();
+}
+function prevQ() { if (currentQ>0) { currentQ--; renderQuestion(); } }
+
+// ─── Result ───────────────────────────────────────────────────────────────
+function scoreDestinations() {
+  return destinations.map(d => {
+    let score = 0;
+    Object.values(answers).forEach(v => { if(d.tags.includes(v)) score++; });
+    return {d,score};
+  }).sort((a,b) => b.score-a.score);
+}
+
+function showResult() {
+  const ranked = scoreDestinations();
+  const top = ranked[0].d;
+  const alts = ranked.slice(1,4).map(r=>r.d);
+
+  // LEFT side
+  const img = document.getElementById('result-photo');
+  img.style.opacity = '0';
+  img.src = top.photo;
+  img.onload = () => { img.style.transition='opacity .8s ease'; img.style.opacity='1'; };
+  img.onerror = () => { img.style.opacity='0'; };
+
+  document.getElementById('result-name').textContent = top.name;
+  document.getElementById('result-tagline').textContent = top.tagline;
+  document.getElementById('result-quick-stats').innerHTML =
+    top.quickStats.map(s=>`<div class="quick-stat">${s.icon} ${s.text}</div>`).join('');
+  document.getElementById('photo-credit').innerHTML =
+    `Photo: <a href="${top.creditUrl}" target="_blank" rel="noopener">${top.credit}</a>`;
+
+  // RIGHT side
+  document.getElementById('right-desc').textContent = top.desc;
+  document.getElementById('info-grid').innerHTML = top.highlights.map(h=>`
+    <div class="info-card">
+      <div class="info-icon">${h.icon}</div>
+      <div class="info-label">${h.label}</div>
+      <div class="info-value">${h.val}</div>
+    </div>`).join('');
+
+  // Packages tab
+  const pkgData = pkgs[top.name];
+  document.getElementById('agency-list').innerHTML = pkgData
+    ? agencies.filter(a=>pkgData.rec.includes(a.name)).map(agency => {
+        const c=[];
+        if(agency.phone) c.push(`📞 ${agency.phone}`);
+        if(agency.email) c.push(`✉️ <a href="mailto:${agency.email}">${agency.email}</a>`);
+        if(agency.web) c.push(`🌐 ${agency.web}`);
+        return `<div class="agency-block">
+          <div class="ag-name">${agency.name}</div>
+          <div class="ag-addr">📍 ${agency.address}</div>
+          <div class="ag-contact">${c.join(' · ')||'—'}</div>
+          ${pkgData.list.map(p=>`
+            <div class="pkg-row">
+              <span class="pkg-nm">${p.n}</span>
+              <span class="pkg-dt">${p.d}</span>
+              <span class="pkg-pr">${p.p}</span>
+            </div>`).join('')}
+        </div>`;
+      }).join(''):'';
+
+  // Blogs tab
+  const destBlogs = blogs[top.name] || [];
+  document.getElementById('blog-list').innerHTML = destBlogs.map(b => `
+    <a class="blog-card" href="${b.url}" target="_blank" rel="noopener noreferrer">
+      <span class="blog-icon">${b.icon}</span>
+      <div class="blog-text">
+        <div class="blog-title">${b.title}</div>
+        <div class="blog-meta">
+          <span class="blog-site">${b.site}</span>
+          <span class="blog-year">${b.year}</span>
+        </div>
+      </div>
+      <span class="blog-arrow">→</span>
+    </a>`).join('');
+
+  // Also love tab
+  document.getElementById('also-grid').innerHTML = alts.map(d=>`
+    <div class="also-card">
+      <img src="${d.photo}" alt="${d.name}" onerror="this.style.opacity='0'">
+      <div class="also-ov"><span class="also-nm">${d.name}</span></div>
+    </div>`).join('');
+
+  // Reset tabs to packages
+  document.querySelectorAll('.rtab').forEach((b,i)=>b.classList.toggle('active',i===0));
+  document.querySelectorAll('.tab-body').forEach((p,i)=>p.classList.toggle('active',i===0));
+
+  showScreen('result-screen');
+}
+
+function retake() {
+  answers={}; currentQ=0;
+  showScreen('welcome-screen');
+}
+</script>
+</body>
+</html>
